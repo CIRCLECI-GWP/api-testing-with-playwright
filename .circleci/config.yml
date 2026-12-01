@@ -1,24 +1,41 @@
 version: 2.1
-orbs:
-  circleci-cli: circleci/circleci-cli@0.1.9
+
 jobs:
-  build:
+  playwright-tests:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.52.0-jammy
+      # Keep this tag in step with the @playwright/test version in playwright-tests/package.json
+      - image: mcr.microsoft.com/playwright:v1.65.1-noble
+    # Split the tests across two containers
+    parallelism: 2
     working_directory: ~/repo
     steps:
       - checkout
-      # Download and cache dependencies
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "package.json" }}
-            # fallback to using the latest cache if no exact match is found
-            - v1-dependencies-
-
-      - run: cd playwright-tests && npm install
-      - run: cd playwright-tests && npx playwright install
-      - run: cd playwright-tests && npm run test
-
+            - npm-v1-{{ checksum "package-lock.json" }}-{{ checksum "playwright-tests/package-lock.json" }}
+            - npm-v1-
+      - run:
+          name: Install dependencies
+          command: |
+            npm ci
+            cd playwright-tests && npm ci
+      - save_cache:
+          key: npm-v1-{{ checksum "package-lock.json" }}-{{ checksum "playwright-tests/package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Run Playwright tests
+          working_directory: playwright-tests
+          command: |
+            SHARD="$((${CIRCLE_NODE_INDEX}+1))"
+            npx playwright test --shard=${SHARD}/${CIRCLE_NODE_TOTAL}
+      - store_test_results:
+          path: playwright-tests/results
       - store_artifacts:
-          path: ./playwright-report
-          destination: playwright-report-first
+          path: playwright-tests/playwright-report
+          destination: playwright-report
+
+workflows:
+  test:
+    jobs:
+      - playwright-tests
