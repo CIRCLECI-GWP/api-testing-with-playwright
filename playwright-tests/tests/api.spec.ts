@@ -5,8 +5,6 @@ test.describe("Users API", () => {
   test("should be able to get a list of users", async ({ request }) => {
     const response = await request.get("/api/users");
 
-    console.log(`Test Url: ${response.url()}`);
-
     // Assert that the request was successful
     expect(response.ok()).toBeTruthy();
 

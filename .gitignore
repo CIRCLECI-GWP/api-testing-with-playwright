@@ -8,3 +8,7 @@ yarn-error.log
 .vscode/
 .vercel
 userAuth.json
+playwright/.auth/
+test-results/
+playwright-report/
+results/
