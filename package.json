@@ -2,7 +2,7 @@
   "name": "api-testing-with-playwright",
   "version": "1.0.0",
   "description": "A simple Express API for the Playwright API testing tutorial.",
-  "main": "server.js",
+  "main": "index.js",
   "scripts": {
     "test": "",
     "build": "",
