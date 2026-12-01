@@ -1,6 +1,6 @@
 # Playwright Test API
 
-[![CircleCI](https://circleci.com/gh/mwaz/api-testing-with-playwright.svg?style=svg)](https://circleci.com/gh/mwaz/api-testing-with-playwright)
+[![CircleCI](https://circleci.com/gh/CIRCLECI-GWP/api-testing-with-playwright.svg?style=svg)](https://circleci.com/gh/CIRCLECI-GWP/api-testing-with-playwright)
 
 <p align="center"><img src="https://avatars3.githubusercontent.com/u/59034516"></p>
 
@@ -10,7 +10,7 @@ It provides basic endpoints for fetching users, creating users, and simulating a
 
 ## Prerequisites
 
-- Node.js (v16 or later)
+- Node.js 22, 24 or 26
 
 - npm (usually comes with Node.js)
 
@@ -19,7 +19,7 @@ It provides basic endpoints for fetching users, creating users, and simulating a
 Clone the repository or save the `index.js` and `package.json` files to a new directory.
 
 ```bash
-git clone git@github.com:mwaz/api-testing-with-playwright.git
+git clone https://github.com/CIRCLECI-GWP/api-testing-with-playwright.git
 ```
 
 Navigate to the project directory in your terminal.
@@ -44,7 +44,22 @@ npm start
 You should see a confirmation message in your terminal:
 Test API server is running on <http://localhost:3000>
 
-> **Info:** The API server is also hosted on Vercel at [https://api-testing-with-playwright-b1gd.vercel.app](https://api-testing-with-playwright-b1gd.vercel.app), which makes it easier to run the tests on CI.
+## Running the tests
+
+The Playwright tests live in `playwright-tests/`. Install the test dependencies and run them:
+
+```bash
+cd playwright-tests
+npm install
+npx playwright install --with-deps chromium
+npx playwright test
+```
+
+Playwright starts the API server for you (`npm start` in the repository root) before the tests run. To run the tests against a server that is already running somewhere else, set `BASE_URL`, for example `BASE_URL=https://api-testing-with-playwright-b1gd.vercel.app npx playwright test`.
+
+On CircleCI, `.circleci/config.yml` runs the tests in the official Playwright Docker image and splits them across two containers with `--shard`.
+
+> **Info:** The API server is also hosted on Vercel at [https://api-testing-with-playwright-b1gd.vercel.app](https://api-testing-with-playwright-b1gd.vercel.app), so you can try the endpoints without running the server locally.
 
 Available API Endpoints:
 The server provides the following endpoints:
